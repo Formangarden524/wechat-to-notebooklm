@@ -1,6 +1,7 @@
 # wechat-to-notebooklm
 
 一键下载微信公众号文章并导入 NotebookLM 的 Kimi Skill / Python 自动化流水线。
+> 萤火虫书友会@秋哥开发
 
 > 本项目解决的核心痛点：微信公众号文章无法直接批量导出，手动复制粘贴效率极低。通过 Docker 化的微信文章导出服务 + Python 自动化脚本，实现从"搜索公众号 → 筛选文章 → 批量下载 → 合并整理 → 导入 NotebookLM"的全流程自动化。
 
