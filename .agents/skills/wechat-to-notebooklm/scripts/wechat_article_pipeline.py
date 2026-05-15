@@ -266,7 +266,9 @@ class AuthManager:
 
 
 # ==================== 公众号与文章操作 ====================
-def search_account(auth, keyword):
+CHOICE_EXIT_CODE = 2  # 需要用户选择时的退出码
+
+def search_account(auth, keyword, auto_select=False, choice=None):
     """搜索公众号"""
     info(f'搜索公众号: \"{keyword}\"...')
     resp = auth.api_get("/api/public/v1/account", params={"keyword": keyword, "size": 5})
@@ -299,6 +301,29 @@ def search_account(auth, keyword):
         acc = accounts[0]
         ok(f"选择公众号: {acc['nickname']}")
         return acc
+
+    # 如果指定了 choice，直接使用
+    if choice is not None:
+        if 1 <= choice <= len(accounts):
+            acc = accounts[choice - 1]
+            ok(f"使用预设选择公众号: {acc['nickname']}")
+            return acc
+        else:
+            err(f"预设选择 {choice} 超出范围 (1-{len(accounts)})")
+            return None
+
+    # 自动选择模式（非交互式）
+    if auto_select:
+        acc = accounts[0]
+        ok(f"自动选择第一个匹配公众号: {acc['nickname']}")
+        return acc
+
+    # 检测是否处于非交互式环境
+    if not sys.stdin.isatty():
+        bold("\n⚠️  检测到非交互式环境，无法进行选择")
+        info("请使用 --choice <序号> 参数指定选择，或添加 --auto-select 自动选择第一个")
+        # 以特殊退出码退出，让外部程序捕获选项列表
+        sys.exit(CHOICE_EXIT_CODE)
 
     # 多个结果，让用户选择
     while True:
@@ -704,6 +729,10 @@ def main():
     parser.add_argument("--since", help="起始日期 (YYYY-MM-DD)")
     parser.add_argument("--until", help="结束日期 (YYYY-MM-DD)")
     parser.add_argument("--search-keyword", "-k", help="文章标题关键词筛选")
+    parser.add_argument("--auto-select", action="store_true",
+                        help="搜索到多个公众号时自动选择第一个（非交互式）")
+    parser.add_argument("--choice", type=int,
+                        help="搜索到多个公众号时，直接选择第 N 个（1开始）")
 
     args = parser.parse_args()
 
@@ -737,7 +766,7 @@ def main():
         sys.exit(1)
 
     # 3. 搜索公众号
-    account = search_account(auth, args.keyword)
+    account = search_account(auth, args.keyword, auto_select=args.auto_select, choice=args.choice)
     if not account:
         sys.exit(1)
 

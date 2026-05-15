@@ -1,0 +1,13 @@
+services:
+  wechat-article-exporter:
+    image: ghcr.io/wechat-article/wechat-article-exporter:latest
+    container_name: wechat-article-exporter
+    ports:
+      - "3001:3000"
+    volumes:
+      - ./.data:/app/.data
+    environment:
+      - NODE_TLS_REJECT_UNAUTHORIZED=0
+      - NITRO_KV_DRIVER=fs
+      - NITRO_KV_BASE=/app/.data/kv
+    restart: unless-stopped
